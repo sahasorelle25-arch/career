@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply to School - Career Compass</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/api.js"></script>
+  <script src="../../assets/js/utils.js"></script>
+  <script src="../../assets/js/schools.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2 { font-family: 'Poppins', sans-serif; }
+    .sidebar-active {
+      background-color: rgba(59, 130, 246, 0.1);
+      border-right: 3px solid #3b82f6;
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <!-- Auth Guard -->
+  <script>
+    if (!Utils.requireAuth()) {
+      throw new Error("Not authenticated");
+    }
+  </script>
+
+  <div class="flex h-screen bg-gray-50 overflow-hidden">
+    <!-- Sidebar -->
+    <div
+      id="sidebar"
+      class="hidden md:flex md:w-64 md:flex-col bg-white border-r border-gray-200"
+    >
+      <div
+        class="flex items-center justify-between h-16 px-6 border-b border-gray-200"
+      >
+        <div class="flex items-center space-x-2">
+          <div
+            class="w-8 h-8 bg-gradient-to-br from-blue-500 to-green-500 rounded-lg flex items-center justify-center"
+          >
+            <span class="text-white font-bold text-sm">CC</span>
+          </div>
+          <span class="text-lg font-bold text-gray-900">Compass</span>
+        </div>
+        <button onclick="closeSidebar()" class="md:hidden text-gray-500" aria-label="Close sidebar">
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Nav Items -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-2">
+        <a
+          href="../dashboard.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 transition"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 12l2-3m0 0l7-4 7 4M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9m-9 11l4-4m0 0l4 4m-4-4v4"
+            />
+          </svg>
+          <span>Dashboard</span>
+        </a>
+
+        <a
+          href="../roadmap/view.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 transition"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 10V3L4 14h7v7l9-11h-7z"
+            />
+          </svg>
+          <span>Roadmap</span>
+        </a>
+
+        <a
+          href="search.html"
+          class="sidebar-active flex items-center space-x-3 px-4 py-3 rounded-lg text-blue-600 font-medium"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 6.253v13m0-13C6.5 6.253 2 10.998 2 17.25S6.5 28 12 28s10-4.745 10-10.75C22 10.998 17.5 6.253 12 6.253z"
+            />
+          </svg>
+          <span>Schools</span>
+        </a>
+
+        <a
+          href="../resources/library.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 transition"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 6.253v13m0-13C6.5 6.253 2 10.998 2 17.25S6.5 28 12 28s10-4.745 10-10.75C22 10.998 17.5 6.253 12 6.253z"
+            />
+          </svg>
+          <span>Resources</span>
+        </a>
+
+        <a
+          href="../opportunities/browse.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 transition"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <span>Opportunities</span>
+        </a>
+
+        <a
+          href="../community/forum.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 transition"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 10a3 3 0 11-6 0 3 3 0 016 0zM6 20h12a2 2 0 002-2V9a2 2 0 00-2-2H6a2 2 0 00-2 2v9a2 2 0 002 2z"
+            />
+          </svg>
+          <span>Community</span>
+        </a>
+      </nav>
+
+      <!-- Bottom Links -->
+      <div class="border-t border-gray-200 p-3 space-y-2">
+        <a
+          href="../profile/view.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 transition"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+            />
+          </svg>
+          <span>Profile</span>
+        </a>
+
+        <button
+          onclick="handleLogout()"
+          class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 transition text-left"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+            />
+          </svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- Top Navigation -->
+      <div
+        class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6"
+      >
+        <button onclick="toggleSidebar()" class="md:hidden text-gray-500" aria-label="Toggle sidebar">
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+          </svg>
+        </button>
+
+        <div class="hidden md:block text-sm text-gray-600">
+          <span id="greeting">Good morning</span>,
+          <span id="userName" class="font-semibold text-gray-900">User</span>
+        </div>
+
+        <div class="flex items-center space-x-4">
+          <button class="relative text-gray-500 hover:text-gray-700">
+            <svg
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+              />
+            </svg>
+            <span
+              class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-500 rounded-full"
+              >3</span
+            >
+          </button>
+
+          <img
+            id="userAvatar"
+            src="https://via.placeholder.com/40"
+            alt="User"
+            class="w-10 h-10 rounded-full border-2 border-gray-200"
+          />
+        </div>
+      </div>
+
+      <!-- Scrollable Content -->
+      <div class="flex-1 overflow-y-auto">
+        <div class="p-4 sm:p-6 space-y-6">
+          <div class="max-w-xl mx-auto">
+            <div class="mb-8 text-center">
+              <h1 class="text-3xl md:text-4xl font-bold text-green-800 mb-2">Apply to <span id="apply-school-name">School Name</span></h1>
+              <p class="text-gray-600">Fill out the form below to start your application</p>
+            </div>
+            <form id="school-application-form" class="bg-white rounded-xl shadow p-6 space-y-6">
+              <div>
+                <label for="full-name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                <input id="full-name" name="fullName" type="text" required class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-400" />
+              </div>
+              <div>
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input id="email" name="email" type="email" required class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-400" />
+              </div>
+              <div>
+                <label for="program" class="block text-sm font-medium text-gray-700 mb-1">Program of Interest</label>
+                <input id="program" name="program" type="text" required class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-400" placeholder="e.g. Engineering" />
+              </div>
+              <div>
+                <label for="documents" class="block text-sm font-medium text-gray-700 mb-1">Upload Documents</label>
+                <input id="documents" name="documents" type="file" multiple class="w-full border border-gray-300 rounded px-3 py-2" />
+              </div>
+              <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">Submit Application</button>
+            </form>
+            <div class="flex justify-center mt-8">
+              <a href="search.html" class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition">Back to Search</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize
+    document.addEventListener("DOMContentLoaded", () => {
+      loadUser();
+      setGreeting();
+    });
+
+    function setGreeting() {
+      const hour = new Date().getHours();
+      const greeting = document.getElementById("greeting");
+      if (hour < 12) {
+        greeting.textContent = "Good morning";
+      } else if (hour < 18) {
+        greeting.textContent = "Good afternoon";
+      } else {
+        greeting.textContent = "Good evening";
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("hidden");
+    }
+
+    function closeSidebar() {
+      document.getElementById("sidebar").classList.add("hidden");
+    }
+
+    async function loadUser() {
+      try {
+        const user = Utils.getUserData();
+        if (user) {
+          document.getElementById("userName").textContent =
+            user.full_name || "User";
+          document.getElementById("welcomeName").textContent = (
+            user.full_name || "User"
+          ).split(" ")[0];
+          if (user.avatar) {
+            document.getElementById("userAvatar").src = user.avatar;
+          }
+        }
+      } catch (error) {
+        console.error("Error loading user:", error);
+      }
+    }
+
+    async function handleLogout() {
+      if (confirm("Are you sure you want to logout?")) {
+        try {
+          await Auth.logout();
+        } catch (error) {
+          Utils.clearAuth();
+          Utils.redirect("/login.html");
+        }
+      }
+    }
+  </script>
+</body>
+</html>
